@@ -1,0 +1,377 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>スターリングの公式を積分から導く ― ガンマ関数とラプラスの方法 | TK Labo</title>
+<meta name="description" content="階乗の近似式であるスターリングの公式を、階乗を表す積分（ガンマ関数）とラプラスの方法から一歩ずつ導きます。ガウス積分、補正項 1/(12n) の求め方、数値での精度の確認、統計力学のエントロピーでの使い方まで、大学初年級の知識で追えるように解説します。">
+<link rel="canonical" href="https://tk-labo.com/stirling/">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' fill='%23F4D42A'/%3E%3C/svg%3E">
+<meta name="theme-color" content="#FFFFFF" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#121917" media="(prefers-color-scheme: dark)">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" crossorigin="anonymous">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" crossorigin="anonymous"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" crossorigin="anonymous"
+  onload="renderMathInElement(document.body,{delimiters:[{left:'\\[',right:'\\]',display:true},{left:'\\(',right:'\\)',display:false}],throwOnError:false});"></script>
+<style>
+  :root {
+    --bg: #FFFFFF;
+    --ink: #1B3B38;
+    --ink-3: #586B67;
+    --line: #DFE8E6;
+    --panel: #F4F8F7;
+    --teal: #00A2A8;
+    --yellow: #F4D42A;
+    --f-sans: -apple-system, BlinkMacSystemFont, "Helvetica Neue", "Segoe UI", "Hiragino Kaku Gothic ProN", "Hiragino Sans", "Noto Sans JP", sans-serif;
+    color-scheme: light dark;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #121917;
+      --ink: #EEF4F2;
+      --ink-3: #A3B4B0;
+      --line: #33423E;
+      --panel: #1A2421;
+      --teal: #4DD4C8;
+    }
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: var(--f-sans);
+    line-height: 1.85;
+  }
+  main {
+    max-width: 42rem;
+    margin: 0 auto;
+    padding: 3rem 1rem 3rem;
+  }
+  .crumb {
+    margin: 0 0 2rem;
+    font-size: .9rem;
+  }
+  .crumb a { color: var(--teal); text-decoration: none; }
+  .crumb a:hover, .crumb a:focus-visible { text-decoration: underline; }
+  h1 {
+    display: flex;
+    align-items: center;
+    gap: .6rem;
+    margin: 0 0 .75rem;
+    font-size: 1.7rem;
+    line-height: 1.4;
+    letter-spacing: .02em;
+  }
+  h1::before {
+    content: "";
+    width: 14px;
+    height: 14px;
+    background: var(--yellow);
+    flex: none;
+  }
+  .lead {
+    margin: 0 0 2rem;
+    color: var(--ink-3);
+  }
+  h2 {
+    margin: 3rem 0 1rem;
+    padding-bottom: .35rem;
+    border-bottom: 1px solid var(--line);
+    font-size: 1.3rem;
+    line-height: 1.5;
+  }
+  h3 {
+    margin: 2rem 0 .75rem;
+    font-size: 1.08rem;
+  }
+  p { margin: 0 0 1.1rem; }
+  a { color: var(--teal); }
+  a:focus-visible { outline: 2px solid var(--teal); outline-offset: 2px; }
+  nav.toc {
+    margin: 0 0 2rem;
+    padding: 1rem 1.25rem;
+    background: var(--panel);
+    border-left: 4px solid var(--yellow);
+  }
+  nav.toc p { margin: 0 0 .4rem; font-weight: 700; }
+  nav.toc ol { margin: 0; padding-left: 1.4rem; }
+  nav.toc a { text-decoration: none; }
+  nav.toc a:hover { text-decoration: underline; }
+  .box {
+    margin: 1.5rem 0;
+    padding: 1rem 1.25rem;
+    background: var(--panel);
+    border-left: 4px solid var(--teal);
+  }
+  .box p:last-child { margin-bottom: 0; }
+  .katex-display {
+    overflow-x: auto;
+    overflow-y: hidden;
+    padding: .25rem 0;
+  }
+  .table-wrap {
+    overflow-x: auto;
+    margin: 1.25rem 0 1.5rem;
+  }
+  table {
+    border-collapse: collapse;
+    width: 100%;
+    font-size: .92rem;
+    font-variant-numeric: tabular-nums;
+  }
+  th, td {
+    padding: .45rem .6rem;
+    border-bottom: 1px solid var(--line);
+    text-align: right;
+    white-space: nowrap;
+  }
+  th { border-bottom: 2px solid var(--line); font-weight: 700; }
+  td:first-child, th:first-child { text-align: center; }
+  caption {
+    caption-side: bottom;
+    padding-top: .5rem;
+    color: var(--ink-3);
+    font-size: .85rem;
+    text-align: left;
+  }
+  ol.steps, ul.plain { padding-left: 1.4rem; margin: 0 0 1.1rem; }
+  footer {
+    margin-top: 3rem;
+    padding-top: 1rem;
+    border-top: 1px solid var(--line);
+    color: var(--ink-3);
+    font-size: .85rem;
+  }
+  footer a { color: var(--teal); text-decoration: none; }
+</style>
+</head>
+<body>
+<main>
+  <p class="crumb"><a href="/">TK Labo</a> / 数学ノート</p>
+
+  <article>
+  <h1>スターリングの公式を積分から導く</h1>
+  <p class="lead">ガンマ関数とラプラスの方法で、階乗の近似式を一歩ずつ確かめる</p>
+
+  <nav class="toc" aria-label="目次">
+    <p>目次</p>
+    <ol>
+      <li><a href="#motivation">なぜ階乗の近似が要るのか</a></li>
+      <li><a href="#gamma">階乗を積分で書く</a></li>
+      <li><a href="#peak">被積分関数の山を見る</a></li>
+      <li><a href="#gauss">ガウス積分</a></li>
+      <li><a href="#leading">主要項を導く</a></li>
+      <li><a href="#correction">補正項 1/(12n) を出す</a></li>
+      <li><a href="#numerics">数値で精度を確かめる</a></li>
+      <li><a href="#uses">使いどころ</a></li>
+      <li><a href="#summary">まとめ</a></li>
+    </ol>
+  </nav>
+
+  <p>スターリングの公式は、大きな数の階乗を、べき乗と指数関数だけで近似する式です。結論を先に書くと、次のようになります。</p>
+  \[
+    n! \approx \sqrt{2\pi n}\,\left(\frac{n}{e}\right)^{n}
+  \]
+  <p>この式は覚えるだけなら一行ですが、なぜ円周率が出てくるのか、なぜ平方根がつくのかは、式を眺めていても分かりません。このページでは、階乗を一つの積分で書き表し、その積分のいちばん大きく効く部分だけを取り出す、という見通しのよい方法で公式を導きます。必要な道具は、部分積分、テイラー展開、そしてガウス積分の三つだけです。途中で使う計算はすべて省略せずに書くので、紙と鉛筆を用意して一緒に追ってみてください。</p>
+
+  <h2 id="motivation">1. なぜ階乗の近似が要るのか</h2>
+  <p>階乗は驚くほど速く大きくなります。10 の階乗は 362 万 8800、20 の階乗はすでに 243 京を超え、100 の階乗は 158 桁の数です。統計力学では、気体の分子の数のように \(10^{23}\) 程度の数の階乗を扱いますが、こうなるともう具体的な値を書き出すことには意味がありません。必要なのは、階乗がおおよそどのくらいの大きさで、どう振る舞うかを教えてくれる、扱いやすい式です。</p>
+  <p>まず、ごく素朴な見積もりから始めましょう。階乗の対数は、対数の和になります。</p>
+  \[
+    \ln n! = \ln 1 + \ln 2 + \cdots + \ln n = \sum_{k=1}^{n} \ln k
+  \]
+  <p>この和を、対数関数の積分で置き換えてみます。対数関数はゆっくり変化するので、幅 1 の長方形を足したものと、曲線の下の面積とは、大まかには一致するはずです。</p>
+  \[
+    \sum_{k=1}^{n} \ln k \approx \int_{1}^{n} \ln x\,dx = n\ln n - n + 1
+  \]
+  <p>これで、階乗の対数はおよそ \(n \ln n - n\) だということが分かります。指数に戻せば \(n! \approx (n/e)^n\) です。スターリングの公式の、いちばん大きな部分はこれだけで出てきました。</p>
+  <p>ところが、この見積もりでは、公式に現れる \(\sqrt{2\pi n}\) という因子が出てきません。和を積分に置き換えるときの誤差を丁寧に評価すると \(\tfrac12 \ln n\) の項までは出せますが、そこに足される定数が \(\tfrac12\ln(2\pi)\) であることは、この方法ではなかなか決まりません。円周率は、もっと別の場所からやってくるのです。その場所を見つけるために、階乗を「和」ではなく「積分」として表すことにします。</p>
+
+  <h2 id="gamma">2. 階乗を積分で書く</h2>
+  <p>出発点は、次の等式です。0 以上の整数 \(n\) について、</p>
+  \[
+    n! = \int_{0}^{\infty} x^{n} e^{-x}\,dx
+  \]
+  <p>が成り立ちます。右辺の積分は、\(n\) を実数（さらには複素数）に広げてもよく、そうして定義した関数がガンマ関数です。正確には \(\Gamma(s) = \int_0^\infty x^{s-1}e^{-x}\,dx\) と書き、\(\Gamma(n+1) = n!\) となります。このページでは整数 \(n\) だけを考えますが、以下の議論は実数 \(n\) でもそのまま通用します。</p>
+  <h3>等式の確かめ方</h3>
+  <p>右辺を \(I_n\) と書きましょう。まず \(n=0\) では、指数関数を積分するだけなので</p>
+  \[
+    I_0 = \int_0^\infty e^{-x}\,dx = \Bigl[-e^{-x}\Bigr]_0^\infty = 1 = 0!
+  \]
+  <p>です。次に、\(n \ge 1\) のときに部分積分をします。\(x^n\) を微分する側、\(e^{-x}\) を積分する側に選ぶと、</p>
+  \[
+    I_n = \Bigl[-x^{n}e^{-x}\Bigr]_0^\infty + n\int_0^\infty x^{n-1}e^{-x}\,dx = n\,I_{n-1}
+  \]
+  <p>となります。境界の項は、\(x=0\) では \(x^n\) が 0 になり、\(x\to\infty\) では指数関数の減衰がべき乗の増大に勝つので、どちらも 0 です。こうして \(I_n = n I_{n-1}\) という漸化式が得られ、\(I_0 = 1\) から順にたどると \(I_n = n(n-1)\cdots 1 = n!\) が分かります。</p>
+  <p>この表示の利点は、離散的な掛け算を、なめらかな関数の積分に置き換えられることです。積分であれば、微分や展開といった解析の道具がそのまま使えます。</p>
+
+  <h2 id="peak">3. 被積分関数の山を見る</h2>
+  <p>被積分関数 \(x^n e^{-x}\) がどんな形をしているかを考えます。\(x\) が小さいうちは \(x^n\) が増えていき、\(x\) が大きくなると \(e^{-x}\) の減衰が勝って 0 に近づきます。したがって、途中のどこかに一つだけ山があります。</p>
+  <p>山の位置を求めるには、対数を取ると楽です。</p>
+  \[
+    x^{n}e^{-x} = e^{f(x)}, \qquad f(x) = n\ln x - x
+  \]
+  <p>\(f'(x) = n/x - 1\) なので、山の頂上は \(x = n\) にあります。\(f''(x) = -n/x^2\) は頂上で \(-1/n\) です。頂上での高さは \(e^{f(n)} = n^n e^{-n}\) です。</p>
+  <p>大事なのは山の「幅」です。頂上のまわりで \(f\) を二次まで展開すると \(f(x) \approx f(n) - (x-n)^2/(2n)\) となるので、山の幅はおよそ \(\sqrt{n}\) 程度です。山の位置 \(n\) に比べると、幅 \(\sqrt n\) は \(n\) が大きいほど相対的に狭くなります。たとえば \(n=100\) なら、山は 100 のあたりにあり、幅はおよそ 10 です。\(n\) が大きくなるほど、被積分関数は頂上のまわりに鋭く集中するのです。</p>
+  <p>これがラプラスの方法の核心です。指数の肩に大きなパラメータがかかった積分は、指数が最大になる点のごく近くだけでほぼ値が決まります。そこで、頂上のまわりで指数を展開し、二次の項までを残せば、積分はガウス型になって計算できます。</p>
+  <h3>変数をそろえる</h3>
+  <p>計算を見通しよくするため、頂上を原点に持ってきて、さらに長さを \(n\) で測ることにします。\(x = n(1+s)\) と置くと、\(dx = n\,ds\)、積分範囲は \(s\) について \(-1\) から \(\infty\) までです。</p>
+  \[
+    x^{n}e^{-x} = n^{n}(1+s)^{n} e^{-n} e^{-ns} = n^{n}e^{-n}\exp\Bigl(n\bigl[\ln(1+s) - s\bigr]\Bigr)
+  \]
+  <p>なので、</p>
+  \[
+    n! = n^{n+1}e^{-n}\int_{-1}^{\infty} \exp\Bigl(n\bigl[\ln(1+s) - s\bigr]\Bigr)\,ds
+  \]
+  <p>となります。前に出た \(n^{n+1}e^{-n}\) は、頂上の高さ \(n^n e^{-n}\) と、変数変換で出た \(n\) です。残った積分の中身は、\(s=0\) で最大値 1 をとり、そこから両側に減っていく関数です。</p>
+  <p>\(\ln(1+s)\) を \(s=0\) のまわりでテイラー展開すると</p>
+  \[
+    \ln(1+s) - s = -\frac{s^{2}}{2} + \frac{s^{3}}{3} - \frac{s^{4}}{4} + \frac{s^{5}}{5} - \cdots
+  \]
+  <p>です。一次の項が消えているのは、ちょうど頂上で展開しているからです。この形の積分では、\(n\) が大きいと \(s\) が \(1/\sqrt n\) 程度の範囲だけが効きます。そこで最後の変数変換 \(s = t/\sqrt n\) をします。</p>
+  \[
+    n\bigl[\ln(1+s) - s\bigr] = -\frac{t^{2}}{2} + \frac{t^{3}}{3\sqrt n} - \frac{t^{4}}{4n} + \frac{t^{5}}{5n^{3/2}} - \cdots
+  \]
+  <p>こうすると構造がはっきりします。二次の項 \(-t^2/2\) は \(n\) によらず、三次以上の項には \(n\) の負のべきがかかって、\(n\) が大きいほど小さくなります。\(ds = dt/\sqrt n\) も合わせて、</p>
+  \[
+    n! = \sqrt{n}\,n^{n}e^{-n}\int_{-\sqrt n}^{\infty} e^{-t^{2}/2}\exp\left(\frac{t^{3}}{3\sqrt n} - \frac{t^{4}}{4n} + \cdots\right)dt
+  \]
+  <p>という、ここまで一切近似をしていない式が得られます（展開は、積分の主要部である \(|t|\) が \(\sqrt n\) より十分小さい範囲で使います。この点は後で補足します）。</p>
+
+  <h2 id="gauss">4. ガウス積分</h2>
+  <p>主要項を求めるには、次のガウス積分が必要です。</p>
+  \[
+    G = \int_{-\infty}^{\infty} e^{-t^{2}/2}\,dt = \sqrt{2\pi}
+  \]
+  <p>円周率が出てくるのは、まさにここです。この積分は、原始関数を初等関数で書けないので、ふつうの方法では計算できません。そこで、同じ積分を二つ掛け合わせて、平面上の積分にするという工夫をします。</p>
+  \[
+    G^{2} = \int_{-\infty}^{\infty}\int_{-\infty}^{\infty} e^{-(x^{2}+y^{2})/2}\,dx\,dy
+  \]
+  <p>被積分関数は原点からの距離 \(r\) だけで決まるので、極座標 \(x = r\cos\theta,\ y = r\sin\theta\) に移ります。面積要素は \(dx\,dy = r\,dr\,d\theta\) です。</p>
+  \[
+    G^{2} = \int_{0}^{2\pi}\! d\theta \int_{0}^{\infty} e^{-r^{2}/2}\,r\,dr = 2\pi\Bigl[-e^{-r^{2}/2}\Bigr]_0^\infty = 2\pi
+  \]
+  <p>極座標にすると、余分な \(r\) がちょうど \(e^{-r^2/2}\) の微分の形をつくり、積分が一気に計算できるようになります。\(G > 0\) なので \(G = \sqrt{2\pi}\) です。スターリングの公式の \(\sqrt{2\pi}\) は、角度方向の一周 \(2\pi\) の平方根なのです。</p>
+  <p>補正項の計算では、ガウス関数に \(t\) のべきを掛けた積分も使います。重み \(e^{-t^2/2}/\sqrt{2\pi}\) で平均を取ったものを \(\langle t^{k}\rangle\) と書くと、</p>
+  \[
+    \langle t^{2}\rangle = 1,\qquad \langle t^{4}\rangle = 3,\qquad \langle t^{6}\rangle = 15
+  \]
+  <p>で、奇数次の \(\langle t^{k} \rangle\) はすべて 0 です。奇数次が消えるのは、被積分関数が奇関数になり、正の側と負の側が打ち消し合うからです。偶数次は、部分積分で \(\langle t^{2m}\rangle = (2m-1)\langle t^{2m-2}\rangle\) という関係が出るので、\(1, 1\cdot 3, 1\cdot 3\cdot 5\) と順に求まります。これは標準正規分布のモーメントとしてもおなじみの値です。</p>
+
+  <h2 id="leading">5. 主要項を導く</h2>
+  <p>道具がそろいました。第3節の式で、\(n\) の負のべきがかかった項をすべて捨てると、中の指数関数は 1 になります。さらに積分の下端 \(-\sqrt n\) を \(-\infty\) に置き換えます。</p>
+  \[
+    n! \approx \sqrt{n}\,n^{n}e^{-n}\int_{-\infty}^{\infty} e^{-t^{2}/2}\,dt = \sqrt{2\pi n}\,\left(\frac{n}{e}\right)^{n}
+  \]
+  <p>これがスターリングの公式です。三つの因子の出どころを整理しておきましょう。</p>
+  <ul class="plain">
+    <li>\((n/e)^n\) は、被積分関数の山の高さ \(n^n e^{-n}\) です。第1節の素朴な見積もりで出てきたのと同じものです。</li>
+    <li>\(\sqrt n\) は、山の幅です。幅が \(\sqrt n\) 程度の山なので、面積は「高さ × 幅」でこの因子が掛かります。</li>
+    <li>\(\sqrt{2\pi}\) は、山の形がガウス関数であることから来る、幅の正確な係数です。</li>
+  </ul>
+  <p>つまり、スターリングの公式は「階乗とは、高さ \((n/e)^n\)、幅 \(\sqrt n\) のガウス型の山の面積である」と言い換えられます。</p>
+  <h3>捨てた部分は本当に小さいか</h3>
+  <p>近似は二か所でしています。一つ目は、積分の下端を \(-\sqrt n\) から \(-\infty\) に広げたことです。追加した部分 \(t < -\sqrt n\) では \(e^{-t^2/2} < e^{-n/2}\) なので、付け足した量は \(e^{-n/2}\) 程度で、\(n\) が大きいと \(1/n\) のどんなべきよりも速く 0 に近づきます。もとの積分のほうも、\(t\) が \(-\sqrt n\) に近い部分（\(s\) が \(-1\) に近い、つまり \(x\) が 0 に近い部分）は被積分関数が極めて小さく、同じ理由で無視できます。</p>
+  <p>二つ目は、三次以上の項を捨てたことです。積分の主要部は \(|t|\) が数程度までの範囲で、そこでは \(t^3/(3\sqrt n)\) などは \(n\) が大きいと小さくなります。一方、\(|t|\) が大きいところでは展開の精度が落ちますが、そこはガウス因子によって値そのものが小さく、積分への寄与は無視できます。厳密な議論では、\(|t| < n^{1/6}\) くらいの内側と外側に積分を分けて、内側では展開を、外側では被積分関数の上からの評価を使います。このページでは、その細部には立ち入りません。</p>
+
+  <h2 id="correction">6. 補正項 1/(12n) を出す</h2>
+  <p>主要項だけでも相対誤差は \(n\) が大きいと 0 に近づきますが、実際の数値と比べると、近似値はいつもわずかに小さめです。その差をとらえるのが、次の補正項です。</p>
+  \[
+    n! \approx \sqrt{2\pi n}\,\left(\frac{n}{e}\right)^{n}\left(1 + \frac{1}{12n}\right)
+  \]
+  <p>これも、第3節の正確な式から、指数関数の展開をもう一段進めるだけで出せます。ここでは概略として、各項がどこから来るかが見える形で計算します。</p>
+  <h3>展開を一段進める</h3>
+  <p>指数の補正部分を</p>
+  \[
+    \frac{t^{3}}{3\sqrt n} - \frac{t^{4}}{4n} + O\!\left(n^{-3/2}\right)
+  \]
+  <p>と書き、\(e^{u} = 1 + u + u^2/2 + \cdots\) を使って \(1/n\) の項まで取り出します。\(1/\sqrt n\) の項は \(t^3/(3\sqrt n)\) だけです。\(1/n\) の項は、四次の項そのもの \(-t^4/4\) と、三次の項の二乗の半分 \((t^3/3)^2/2 = t^6/18\) の二つから来ます。</p>
+  \[
+    \exp\left(\frac{t^{3}}{3\sqrt n} - \frac{t^{4}}{4n} + \cdots\right) = 1 + \frac{t^{3}}{3\sqrt n} + \frac{1}{n}\left(-\frac{t^{4}}{4} + \frac{t^{6}}{18}\right) + O\!\left(n^{-3/2}\right)
+  \]
+  <h3>ガウス平均を取る</h3>
+  <p>これにガウス因子を掛けて積分します。第4節の記号を使うと、積分は \(\sqrt{2\pi}\) 掛ける平均値になります。\(t^3\) の項は奇数次なので消え、残りに \(\langle t^4\rangle = 3\)、\(\langle t^6\rangle = 15\) を代入すると、</p>
+  \[
+    \left\langle 1 + \frac{t^{3}}{3\sqrt n} + \frac{1}{n}\left(-\frac{t^{4}}{4} + \frac{t^{6}}{18}\right)\right\rangle = 1 + \frac{1}{n}\left(-\frac{3}{4} + \frac{15}{18}\right) = 1 + \frac{1}{12n}
+  \]
+  <p>となります。\(-3/4 + 5/6 = -9/12 + 10/12 = 1/12\) です。四次の項は近似値を小さくする向きに、三次の項の二乗は大きくする向きに働き、わずかに後者が勝って \(+1/(12n)\) が残る、という仕組みです。</p>
+  <p>なお、\(n^{-3/2}\) の項は、五次の項 \(t^5/5\)、三次と四次の積、三次の三乗など、どれも \(t\) の奇数次になるので、ガウス平均を取ると消えます。したがって \(1/(12n)\) の次の補正は \(1/n^2\) の大きさです。同じ手順をさらに進めると、</p>
+  \[
+    n! \approx \sqrt{2\pi n}\,\left(\frac{n}{e}\right)^{n}\left(1 + \frac{1}{12n} + \frac{1}{288n^{2}} - \frac{139}{51840\,n^{3}} - \cdots\right)
+  \]
+  <p>という級数が得られます（\(1/n^2\) 以降の係数はこのページでは導出せず、よく知られた結果として書いています）。対数の形で書くと、より簡潔になります。</p>
+  \[
+    \ln n! = n\ln n - n + \frac{1}{2}\ln(2\pi n) + \frac{1}{12n} - \frac{1}{360n^{3}} + \cdots
+  \]
+  <p>ここで注意しておきたいのは、この級数は収束しないということです。項をいくらでも足していくと、どの \(n\) でもやがて発散します。このような級数を漸近級数と呼びます。\(n\) を固定したとき、ある程度までは項を増やすほど精度が上がりますが、その先は悪くなります。実用上は、最初の一、二項で止めるのがふつうです。</p>
+
+  <h2 id="numerics">7. 数値で精度を確かめる</h2>
+  <p>導いた式が実際にどれくらい正しいかを、数値で確かめます。表の「主要項」は \(\sqrt{2\pi n}(n/e)^n\)、「補正つき」はそれに \(1 + 1/(12n)\) を掛けた値です。誤差は、真の値との差を真の値で割った相対誤差です。値は、多倍長の数値計算で求めたものを有効数字 6〜7 桁に丸めています。</p>
+  <div class="table-wrap">
+  <table>
+    <caption>表 1. 階乗とスターリング近似の比較（相対誤差 = (n! − 近似値) ÷ n!）</caption>
+    <thead>
+      <tr><th>n</th><th>n!</th><th>主要項</th><th>誤差</th><th>補正つき</th><th>誤差</th></tr>
+    </thead>
+    <tbody>
+      <tr><td>1</td><td>1</td><td>0.922137</td><td>7.79 %</td><td>0.998982</td><td>0.102 %</td></tr>
+      <tr><td>5</td><td>120</td><td>118.0192</td><td>1.65 %</td><td>119.9862</td><td>0.0115 %</td></tr>
+      <tr><td>10</td><td>3,628,800</td><td>3,598,696</td><td>0.830 %</td><td>3,628,685</td><td>0.00318 %</td></tr>
+      <tr><td>20</td><td>2.432902 × 10<sup>18</sup></td><td>2.422787 × 10<sup>18</sup></td><td>0.416 %</td><td>2.432882 × 10<sup>18</sup></td><td>0.00083 %</td></tr>
+    </tbody>
+  </table>
+  </div>
+  <p>表から、いくつかのことが読み取れます。</p>
+  <p>第一に、主要項だけでも驚くほどよい近似です。\(n=1\) という、およそ「大きい」とは言えない場合でも誤差は 8 % 弱で、\(n=10\) では 1 % を切ります。</p>
+  <p>第二に、主要項の相対誤差は、ほぼ \(1/(12n)\) に等しくなっています。\(1/12 \approx 8.3\,\%\)、\(1/60 \approx 1.67\,\%\)、\(1/120 \approx 0.833\,\%\)、\(1/240 \approx 0.417\,\%\) です。\(n\) が大きいほど一致がよくなるのは、第6節の計算どおり、次の補正が \(1/n^2\) の大きさだからです。主要項がいつも少し小さめなのも、補正項の符号が正であることと合っています。</p>
+  <p>第三に、補正項を入れると誤差は桁違いに小さくなり、\(n=10\) で 10 万分の 3 程度、\(n=20\) で 100 万分の 8 程度です。残りの誤差はおおよそ \(1/(288n^2)\) で、\(n=10\) なら \(1/28800 \approx 0.0035\,\%\) と、表の値と同じ程度になっています。</p>
+  <p>対数で比べると、近似の各項の重みがよく分かります。\(N = 100\) のとき、\(\ln 100! = 363.7394\) です。\(N\ln N - N\) だけだと \(360.5170\) で、差は約 3.2 あります。これに \(\tfrac12\ln(2\pi N) \approx 3.2215\) を足すと \(363.7385\) となり、残る差 \(0.00083\) は \(1/(12N) \approx 0.00083\) とよく一致します。</p>
+
+  <h2 id="uses">8. 使いどころ</h2>
+  <h3>エントロピーと ln N!</h3>
+  <p>スターリングの公式がいちばんよく使われるのは、統計力学でエントロピーを計算する場面です。ボルツマンのエントロピーは、系がとりうる微視的な状態の数 \(W\) を使って \(S = k_{\mathrm B}\ln W\) と書かれます。\(W\) はたいてい階乗の組み合わせになります。</p>
+  <p>たとえば、\(N\) 個の粒子を、二つの状態（上向きのスピンと下向きのスピン、など）に \(N_1\) 個と \(N_2 = N - N_1\) 個に分ける方法の数は二項係数</p>
+  \[
+    W = \frac{N!}{N_{1}!\,N_{2}!}
+  \]
+  <p>です。各階乗に \(\ln m! \approx m\ln m - m\) を使い、\(p_i = N_i/N\) と置くと、\(-N + N_1 + N_2 = 0\) で一次の項が打ち消し合い、</p>
+  \[
+    \ln W \approx N\ln N - N_{1}\ln N_{1} - N_{2}\ln N_{2} = -N\left(p_{1}\ln p_{1} + p_{2}\ln p_{2}\right)
+  \]
+  <p>が得られます。右辺の括弧の中は、情報理論のシャノンエントロピーと同じ形です。状態が三つ以上でも、同じ計算で \(\ln W \approx -N\sum_i p_i \ln p_i\) となります。統計力学と情報理論が同じ式を共有しているのは、どちらもこの近似を通して「場合の数の対数」を数えているからです。</p>
+  <h3>なぜ平方根の項は無視してよいのか</h3>
+  <p>上の計算では \(\tfrac12\ln(2\pi N)\) の項を使いませんでした。これは、粒子の数が非常に大きいからです。\(N = 10^{23}\) とすると、</p>
+  \[
+    N\ln N - N \approx 5.20\times 10^{24}, \qquad \tfrac12\ln(2\pi N) \approx 27.4
+  \]
+  <p>です。前者に比べて後者は \(10^{-23}\) 倍にも満たず、どんな測定でも区別できません。ですから、熱力学的な量を求めるときは \(\ln N! \approx N\ln N - N\) で十分です。逆に、\(N\) が数十程度の小さな系や、確率そのもの（対数を取る前の値）を扱うときには、平方根の因子が効いてきます。</p>
+  <h3>二項係数の大きさ</h3>
+  <p>確率の問題では、真ん中の二項係数 \(\binom{2n}{n}\) がよく現れます。たとえば、1 次元のランダムウォークで \(2n\) 歩後に出発点にいる確率は \(\binom{2n}{n}/4^n\) です。スターリングの公式を分子と分母に使うと、\(\binom{2n}{n} = (2n)!/(n!)^2\) で \((n/e)\) のべきはきれいに約分され、</p>
+  \[
+    \binom{2n}{n} \approx \frac{\sqrt{4\pi n}\,(2n/e)^{2n}}{2\pi n\,(n/e)^{2n}} = \frac{4^{n}}{\sqrt{\pi n}}
+  \]
+  <p>となります。今度は平方根の因子が主役です。\(n=10\) では、真の値 184756 に対して近似値は約 187079 で、誤差は 1.3 % ほどです。この近似から、出発点に戻る確率が \(1/\sqrt{\pi n}\) のようにゆっくり減っていくことが分かり、ランダムウォークの性質を調べる手がかりになります。</p>
+  <h3>ラプラスの方法そのもの</h3>
+  <p>このページで使った「指数の最大点のまわりで二次まで展開し、ガウス積分に帰着させる」方法は、階乗に限らず広く使えます。統計力学の分配関数を大きな粒子数で評価するとき、確率論で大偏差の確率を見積もるとき、そして量子力学の経路積分で古典的な軌道のまわりの寄与を求めるときにも、同じ発想が現れます。複素関数に拡張したものは鞍点法（最急降下法）と呼ばれます。スターリングの公式は、その最も簡単で、しかも結果がきれいに確かめられる例なのです。</p>
+
+  <h2 id="summary">9. まとめ</h2>
+  <div class="box">
+    <ol class="steps">
+      <li>階乗は、部分積分で確かめられる等式 \(n! = \int_0^\infty x^n e^{-x}\,dx\) によって、積分で書ける。</li>
+      <li>被積分関数は \(x=n\) に頂上、幅 \(\sqrt n\) 程度の鋭い山を持つ。頂上のまわりで指数を二次まで展開すると、ガウス関数になる。</li>
+      <li>ガウス積分 \(\int e^{-t^2/2}\,dt = \sqrt{2\pi}\) から、\(n! \approx \sqrt{2\pi n}\,(n/e)^n\) が出る。円周率は、極座標の一周から来ている。</li>
+      <li>展開を一段進めてガウス平均を取ると、四次の項と三次の項の二乗が \(-3/4 + 5/6 = 1/12\) を与え、補正因子 \(1 + 1/(12n)\) が得られる。</li>
+      <li>数値で比べると、主要項の相対誤差はほぼ \(1/(12n)\) で、補正を入れると \(n=10\) で誤差は 10 万分の 3 程度になる。</li>
+    </ol>
+  </div>
+  <p>この導出の価値は、公式そのものよりも、「大きなパラメータを持つ積分は、最大点のまわりで決まる」という考え方にあります。一度自分の手で補正項まで計算しておくと、ほかの場面でラプラスの方法に出会ったとき、何を捨てて何を残しているのかが見えるようになるはずです。</p>
+  </article>
+
+  <footer>
+    <p>このページの数値は多倍長の数値計算で求め、導出の各段階（ガウス積分のモーメント、補正係数 1/12）も数値積分で確かめています。1/n² 以降の係数は文献で知られた値で、このページでは導出していません。</p>
+    <p><a href="/">TK Labo トップへ</a> &nbsp;&copy; TK Labo</p>
+  </footer>
+</main>
+</body>
+</html>
