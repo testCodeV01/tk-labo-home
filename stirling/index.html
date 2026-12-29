@@ -11,10 +11,11 @@
   gtag('js', new Date());
   gtag('config', 'G-FE5TXQEKKN');
 </script>
-<title>スターリングの公式を積分から導く ― ガンマ関数とラプラスの方法 | TK Labo</title>
+<title>スターリングの公式を積分から導く ― ガンマ関数とラプラスの方法 | TK's Laboratory</title>
 <meta name="description" content="階乗の近似式であるスターリングの公式を、階乗を表す積分（ガンマ関数）とラプラスの方法から一歩ずつ導きます。ガウス積分、補正項 1/(12n) の求め方、数値での精度の確認、統計力学のエントロピーでの使い方まで、大学初年級の知識で追えるように解説します。">
+<meta name="author" content="TKG">
 <link rel="canonical" href="https://tk-labo.com/stirling/">
-<meta property="og:site_name" content="TK Labo">
+<meta property="og:site_name" content="TK's Laboratory">
 <meta property="og:title" content="スターリングの公式を積分から導く ― ガンマ関数とラプラスの方法">
 <meta property="og:description" content="階乗の近似式であるスターリングの公式を、階乗を表す積分（ガンマ関数）とラプラスの方法から一歩ずつ導きます。ガウス積分、補正項 1/(12n) の求め方、数値での精度の確認、統計力学のエントロピーでの使い方まで、大学初年級の知識で追えるように解説します。">
 <meta property="og:type" content="article">
@@ -26,7 +27,7 @@
 <meta property="og:image:alt" content="スターリングの公式と、被積分関数の山をガウス関数で近似したグラフ">
 <meta name="twitter:card" content="summary_large_image">
 <meta property="article:published_time" content="2026-12-22">
-<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Article","@id":"https://tk-labo.com/stirling/#article","headline":"スターリングの公式を積分から導く ― ガンマ関数とラプラスの方法","description":"階乗の近似式であるスターリングの公式を、階乗を表す積分（ガンマ関数）とラプラスの方法から一歩ずつ導きます。ガウス積分、補正項 1/(12n) の求め方、数値での精度の確認、統計力学のエントロピーでの使い方まで、大学初年級の知識で追えるように解説します。","url":"https://tk-labo.com/stirling/","mainEntityOfPage":"https://tk-labo.com/stirling/","image":"https://tk-labo.com/stirling/og.png","inLanguage":"ja","datePublished":"2026-12-22","author":{"@id":"https://tk-labo.com/#org"},"publisher":{"@id":"https://tk-labo.com/#org"},"isPartOf":{"@id":"https://tk-labo.com/#website"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"TK Labo","item":"https://tk-labo.com/"},{"@type":"ListItem","position":2,"name":"スターリングの公式を積分から導く"}]},{"@type":"WebSite","@id":"https://tk-labo.com/#website","name":"TK Labo","alternateName":"TK's Laboratory","url":"https://tk-labo.com/","inLanguage":"ja","publisher":{"@id":"https://tk-labo.com/#org"}},{"@type":"Organization","@id":"https://tk-labo.com/#org","name":"TK Labo","alternateName":"TK's Laboratory","url":"https://tk-labo.com/","logo":{"@type":"ImageObject","url":"https://tk-labo.com/icon-512.png","width":512,"height":512}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Article","@id":"https://tk-labo.com/stirling/#article","headline":"スターリングの公式を積分から導く ― ガンマ関数とラプラスの方法","description":"階乗の近似式であるスターリングの公式を、階乗を表す積分（ガンマ関数）とラプラスの方法から一歩ずつ導きます。ガウス積分、補正項 1/(12n) の求め方、数値での精度の確認、統計力学のエントロピーでの使い方まで、大学初年級の知識で追えるように解説します。","url":"https://tk-labo.com/stirling/","mainEntityOfPage":"https://tk-labo.com/stirling/","image":"https://tk-labo.com/stirling/og.png","inLanguage":"ja","datePublished":"2026-12-22","author":{"@id":"https://tk-labo.com/#tkg"},"publisher":{"@id":"https://tk-labo.com/#tkg"},"isPartOf":{"@id":"https://tk-labo.com/#website"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"TK's Laboratory","item":"https://tk-labo.com/"},{"@type":"ListItem","position":2,"name":"スターリングの公式を積分から導く"}]},{"@type":"WebSite","@id":"https://tk-labo.com/#website","name":"TK's Laboratory","alternateName":["TK Labo","tk-labo.com"],"url":"https://tk-labo.com/","image":"https://tk-labo.com/icon-512.png","inLanguage":"ja","publisher":{"@id":"https://tk-labo.com/#tkg"},"copyrightHolder":{"@id":"https://tk-labo.com/#tkg"}},{"@type":"Person","@id":"https://tk-labo.com/#tkg","name":"TKG","jobTitle":"ソフトウェアエンジニア","url":"https://works.tk-labo.com/","sameAs":["https://works.tk-labo.com/","https://github.com/testCodeV01"]}]}</script>
 <link rel="icon" href="/favicon.ico" sizes="48x48">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml" sizes="any">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
@@ -171,7 +172,7 @@
 </head>
 <body>
 <main>
-  <p class="crumb"><a href="/">TK Labo</a> / 数学ノート</p>
+  <p class="crumb"><a href="/">TK’s Laboratory</a> / 数学ノート</p>
 
   <article>
   <h1>スターリングの公式を積分から導く</h1>
@@ -393,7 +394,7 @@
 
   <footer>
     <p>このページの数値は多倍長の数値計算で求め、導出の各段階（ガウス積分のモーメント、補正係数 1/12）も数値積分で確かめています。1/n² 以降の係数は文献で知られた値で、このページでは導出していません。</p>
-    <p><a href="/">TK Labo トップへ</a> &nbsp;&copy; TK Labo</p>
+    <p><a href="/">TK’s Laboratory トップへ</a> &nbsp;運営: <a href="https://works.tk-labo.com/" rel="author">TKG</a> &nbsp;&copy; TKG</p>
   </footer>
 </main>
 </body>
